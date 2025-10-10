@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,14 +36,11 @@ public class TaskServiceImpl implements TaskService {
         if(null != task.getId()) {
             throw new IllegalArgumentException("Task already has an ID!");
         }
-        if(null == task.getTitle() || task.getTitle().isBlank()) {
-            throw new IllegalArgumentException("Task must have a title!");
-        }
 
         TaskPriority taskPriority = Optional.ofNullable(task.getPriority())
                 .orElse(TaskPriority.MEDIUM);
 
-        TaskStatus taskStatus = TaskStatus.OPEN;
+        TaskStatus taskStatus = TaskStatus.TODO;
 
         TaskList taskList = taskListRepository.findById(taskListId)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid Task List ID provided!"));
@@ -61,6 +59,51 @@ public class TaskServiceImpl implements TaskService {
         );
 
         return taskRepository.save(taskToSave);
+    }
+
+    @Override
+    public Optional<Task> getTask(UUID taskId) {
+        return taskRepository.findById(taskId);
+    }
+
+    @Override
+    public Task updateTask(UUID taskId, Task task) {
+        if(null == task.getId()) {
+            throw new IllegalArgumentException("Task must have an ID");
+        }
+
+        if(!Objects.equals(task.getId(), taskId)) {
+            throw new IllegalArgumentException("Attempting to change task ID, this is not permitted!");
+        }
+
+        Task existingTask = taskRepository.findById(taskId).orElseThrow(() ->
+                new IllegalArgumentException("Task not found!"));
+
+        // Update fields while preserving relationships and metadata
+        existingTask.setTitle(task.getTitle());
+        existingTask.setDescription(task.getDescription());
+        existingTask.setDueDate(task.getDueDate());
+        
+        // Allow status updates
+        if(task.getStatus() != null) {
+            existingTask.setStatus(task.getStatus());
+        }
+        
+        // Allow priority updates
+        if(task.getPriority() != null) {
+            existingTask.setPriority(task.getPriority());
+        }
+        
+        existingTask.setUpdated(LocalDateTime.now());
+        return taskRepository.save(existingTask);
+    }
+
+    @Override
+    public void deleteTask(UUID taskId) {
+        if(!taskRepository.existsById(taskId)) {
+            throw new IllegalArgumentException("Task not found!");
+        }
+        taskRepository.deleteById(taskId);
     }
 
 }

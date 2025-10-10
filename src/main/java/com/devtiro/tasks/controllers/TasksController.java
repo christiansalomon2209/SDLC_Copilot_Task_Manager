@@ -4,6 +4,7 @@ import com.devtiro.tasks.domain.dto.TaskDto;
 import com.devtiro.tasks.domain.entities.Task;
 import com.devtiro.tasks.mappers.TaskMapper;
 import com.devtiro.tasks.services.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,7 +33,7 @@ public class TasksController {
     @PostMapping
     public TaskDto createTask(
             @PathVariable("task_list_id") UUID taskListId,
-            @RequestBody TaskDto taskDto){
+            @Valid @RequestBody TaskDto taskDto){
         Task createdTask = taskService.createTask(
                 taskListId,
                 taskMapper.fromDto(taskDto)

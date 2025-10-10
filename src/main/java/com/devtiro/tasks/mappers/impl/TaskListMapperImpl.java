@@ -75,7 +75,7 @@ public class TaskListMapperImpl implements TaskListMapper {
     }
 
     /**
-     * Calculates the progress of a task list as the ratio of closed tasks to total tasks.
+     * Calculates the progress of a task list as the ratio of done tasks to total tasks.
      * @param tasks the list of tasks
      * @return the progress as a Double, or null if tasks is null
      */
@@ -84,12 +84,12 @@ public class TaskListMapperImpl implements TaskListMapper {
             return null;
         }
 
-        // Count the number of tasks with status CLOSED
-        long closedTaskCount = tasks.stream().filter(task ->
-                TaskStatus.CLOSED == task.getStatus()
+        // Count the number of tasks with status DONE
+        long doneTaskCount = tasks.stream().filter(task ->
+                TaskStatus.DONE == task.getStatus()
         ).count();
 
-        return (double) closedTaskCount / tasks.size();
+        return (double) doneTaskCount / tasks.size();
     }
 
 }

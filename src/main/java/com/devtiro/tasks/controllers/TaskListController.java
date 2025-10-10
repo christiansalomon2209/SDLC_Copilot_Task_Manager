@@ -4,6 +4,7 @@ import com.devtiro.tasks.domain.dto.TaskListDto;
 import com.devtiro.tasks.domain.entities.TaskList;
 import com.devtiro.tasks.mappers.TaskListMapper;
 import com.devtiro.tasks.services.TaskListService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,7 +32,7 @@ public class TaskListController {
     }
 
     @PostMapping
-    public TaskListDto createTaskList(@RequestBody TaskListDto taskListDto) {
+    public TaskListDto createTaskList(@Valid @RequestBody TaskListDto taskListDto) {
         TaskList createdTaskList = taskListService.createTaskList(
                 taskListMapper.fromDto(taskListDto)
         );
@@ -46,7 +47,7 @@ public class TaskListController {
     @PutMapping(path = "/{task_list_id}")
     public TaskListDto updateTaskList(
             @PathVariable("task_list_id") UUID taskListId,
-            @RequestBody TaskListDto taskListDto
+            @Valid @RequestBody TaskListDto taskListDto
     ) {
         TaskList updatedTaskList = taskListService.updateTaskList(
                 taskListId,

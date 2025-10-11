@@ -32,6 +32,11 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    public List<Task> listAllTasks() {
+        return taskRepository.findAll();
+    }
+
+    @Override
     public Task createTask(UUID taskListId, Task task) {
         if(null != task.getId()) {
             throw new IllegalArgumentException("Task already has an ID!");
@@ -59,6 +64,30 @@ public class TaskServiceImpl implements TaskService {
         );
 
         return taskRepository.save(taskToSave);
+    }
+
+    @Override
+    public Task createTask(Task task) {
+        // Get or create a default task list
+        List<TaskList> taskLists = taskListRepository.findAll();
+        TaskList defaultTaskList;
+        
+        if (taskLists.isEmpty()) {
+            // Create a default task list if none exists
+            defaultTaskList = new TaskList(
+                null,
+                "Default Task List",
+                "Auto-generated default task list",
+                null,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+            );
+            defaultTaskList = taskListRepository.save(defaultTaskList);
+        } else {
+            defaultTaskList = taskLists.get(0);
+        }
+        
+        return createTask(defaultTaskList.getId(), task);
     }
 
     @Override

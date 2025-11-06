@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,20 @@ public class TaskController {
     public TaskController(TaskService taskService, TaskMapper taskMapper) {
         this.taskService = taskService;
         this.taskMapper = taskMapper;
+    }
+
+    @GetMapping
+    public List<TaskDto> getAllTasks() {
+        return taskService.listAllTasks()
+                .stream()
+                .map(taskMapper::toDto)
+                .toList();
+    }
+
+    @PostMapping
+    public TaskDto createTask(@Valid @RequestBody TaskDto taskDto) {
+        Task createdTask = taskService.createTask(taskMapper.fromDto(taskDto));
+        return taskMapper.toDto(createdTask);
     }
 
     @GetMapping(path = "/{id}")
